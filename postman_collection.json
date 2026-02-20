@@ -1,0 +1,231 @@
+{
+   "info": {
+      "_postman_id": "student-management-api-collection",
+      "name": "Student Management System API",
+      "description": "Complete API collection for Student Management System with all endpoints, requests, and tests.",
+      "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+   },
+   "item": [
+      {
+         "name": "Authentication",
+         "item": [
+            {
+               "name": "Register User",
+               "request": {
+                  "method": "POST",
+                  "header": [
+                     {
+                        "key": "Content-Type",
+                        "value": "application/json",
+                        "type": "text"
+                     }
+                  ],
+                  "body": {
+                     "mode": "raw",
+                     "raw": "{\n  \"name\": \"John Doe\",\n  \"email\": \"john.doe@example.com\",\n  \"password\": \"SecurePassword123\",\n  \"studentId\": \"STU001\"\n}"
+                  },
+                  "url": {
+                     "raw": "{{baseUrl}}/auth/register",
+                     "host": ["{{baseUrl}}"],
+                     "path": ["auth", "register"]
+                  },
+                  "description": "Register a new user and create student profile"
+               },
+               "response": []
+            },
+            {
+               "name": "Login User",
+               "event": [
+                  {
+                     "listen": "test",
+                     "script": {
+                        "exec": [
+                           "if (pm.response.code === 200) {",
+                           "    var jsonData = pm.response.json();",
+                           "    pm.environment.set('accessToken', jsonData.data.token);",
+                           "    pm.environment.set('refreshToken', jsonData.data.refreshToken);",
+                           "    console.log('Tokens saved to environment');",
+                           "}"
+                        ]
+                     }
+                  }
+               ],
+               "request": {
+                  "method": "POST",
+                  "header": [
+                     {
+                        "key": "Content-Type",
+                        "value": "application/json",
+                        "type": "text"
+                     }
+                  ],
+                  "body": {
+                     "mode": "raw",
+                     "raw": "{\n  \"email\": \"john.doe@example.com\",\n  \"password\": \"SecurePassword123\"\n}"
+                  },
+                  "url": {
+                     "raw": "{{baseUrl}}/auth/login",
+                     "host": ["{{baseUrl}}"],
+                     "path": ["auth", "login"]
+                  },
+                  "description": "Login with email and password to receive access and refresh tokens"
+               },
+               "response": []
+            },
+            {
+               "name": "Refresh Access Token",
+               "event": [
+                  {
+                     "listen": "test",
+                     "script": {
+                        "exec": [
+                           "if (pm.response.code === 200) {",
+                           "    var jsonData = pm.response.json();",
+                           "    pm.environment.set('accessToken', jsonData.data.accessToken);",
+                           "    console.log('New access token saved');",
+                           "}"
+                        ]
+                     }
+                  }
+               ],
+               "request": {
+                  "method": "POST",
+                  "header": [
+                     {
+                        "key": "Content-Type",
+                        "value": "application/json",
+                        "type": "text"
+                     }
+                  ],
+                  "body": {
+                     "mode": "raw",
+                     "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}"
+                  },
+                  "url": {
+                     "raw": "{{baseUrl}}/refresh-token",
+                     "host": ["{{baseUrl}}"],
+                     "path": ["refresh-token"]
+                  },
+                  "description": "Get a new access token using refresh token"
+               },
+               "response": []
+            }
+         ]
+      },
+      {
+         "name": "Student Profile",
+         "item": [
+            {
+               "name": "Create/Update Student Profile",
+               "request": {
+                  "auth": {
+                     "type": "bearer",
+                     "bearer": [
+                        {
+                           "key": "token",
+                           "value": "{{accessToken}}",
+                           "type": "string"
+                        }
+                     ]
+                  },
+                  "method": "PUT",
+                  "header": [
+                     {
+                        "key": "Content-Type",
+                        "value": "application/json",
+                        "type": "text"
+                     }
+                  ],
+                  "body": {
+                     "mode": "raw",
+                     "raw": "{\n  \"Name\": \"John Doe\",\n  \"bio\": \"Passionate software developer with 2 years of experience in full-stack development\",\n  \"gender\": \"Male\",\n  \"dateOfBirth\": \"2002-05-15\",\n  \"bloodGroup\": \"O+\",\n  \"contact\": {\n    \"collegeEmail\": \"john.doe@college.edu\",\n    \"personalEmail\": \"john.personal@example.com\",\n    \"phone\": \"+91-9876543210\",\n    \"emergencyContact\": {\n      \"name\": \"Jane Doe\",\n      \"relation\": \"Sister\",\n      \"phone\": \"+91-9876543211\"\n    },\n    \"address\": {\n      \"street\": \"123 Main Street\",\n      \"city\": \"Bangalore\",\n      \"state\": \"Karnataka\",\n      \"pincode\": \"560001\",\n      \"country\": \"India\"\n    }\n  },\n  \"academic\": {\n    \"course\": \"B.Tech\",\n    \"department\": \"Computer Science and Engineering\",\n    \"year\": 3,\n    \"semester\": 5,\n    \"section\": \"A\",\n    \"rollNumber\": \"CS001\",\n    \"cgpa\": 8.5,\n    \"attendancePercentage\": 85\n  },\n  \"profile\": {\n    \"skills\": [\n      \"JavaScript\",\n      \"React\",\n      \"Node.js\",\n      \"MongoDB\",\n      \"AWS\",\n      \"Docker\"\n    ],\n    \"certifications\": [\n      {\n        \"title\": \"AWS Certified Cloud Practitioner\",\n        \"issuer\": \"Amazon Web Services\",\n        \"year\": 2024,\n        \"credentials\": \"https://aws.amazon.com/verification/...\"\n      },\n      {\n        \"title\": \"JavaScript Web Development\",\n        \"issuer\": \"Udemy\",\n        \"year\": 2023,\n        \"credentials\": \"https://udemy.com/...\"\n      }\n    ],\n    \"projects\": [\n      {\n        \"title\": \"Student Management System\",\n        \"description\": \"A full-stack web application for managing student records with real-time updates\",\n        \"techStack\": [\n          \"Node.js\",\n          \"Express\",\n          \"MongoDB\",\n          \"React\",\n          \"JWT\"\n        ],\n        \"link\": \"https://student-mgmt.example.com\",\n        \"githubLink\": \"https://github.com/user/student-management\"\n      },\n      {\n        \"title\": \"E-Commerce Platform\",\n        \"description\": \"Complete e-commerce solution with payment integration\",\n        \"techStack\": [\n          \"MERN Stack\",\n          \"Stripe\",\n          \"MongoDB\"\n        ],\n        \"link\": \"https://ecommerce.example.com\",\n        \"githubLink\": \"https://github.com/user/ecommerce\"\n      }\n    ],\n    \"internships\": [\n      {\n        \"company\": \"Tech Company XYZ\",\n        \"role\": \"Full Stack Developer Intern\",\n        \"startDate\": \"2024-01-01\",\n        \"endDate\": \"2024-03-31\",\n        \"description\": \"Developed REST APIs and frontend components for internal tools\"\n      },\n      {\n        \"company\": \"StartUp ABC\",\n        \"role\": \"Backend Developer Intern\",\n        \"startDate\": \"2023-06-01\",\n        \"endDate\": \"2023-08-31\",\n        \"description\": \"Built microservices and optimized database queries\"\n      }\n    ]\n  }\n}"
+                  },
+                  "url": {
+                     "raw": "{{baseUrl}}/student/CreateProfile",
+                     "host": ["{{baseUrl}}"],
+                     "path": ["student", "CreateProfile"]
+                  },
+                  "description": "Create or update complete student profile with all details"
+               },
+               "response": []
+            },
+            {
+               "name": "Get Student Profile",
+               "request": {
+                  "auth": {
+                     "type": "bearer",
+                     "bearer": [
+                        {
+                           "key": "token",
+                           "value": "{{accessToken}}",
+                           "type": "string"
+                        }
+                     ]
+                  },
+                  "method": "GET",
+                  "header": [],
+                  "url": {
+                     "raw": "{{baseUrl}}/student/ViewProfile",
+                     "host": ["{{baseUrl}}"],
+                     "path": ["student", "ViewProfile"]
+                  },
+                  "description": "Get the complete student profile with all details"
+               },
+               "response": []
+            }
+         ]
+      },
+      {
+         "name": "Test Endpoints",
+         "item": [
+            {
+               "name": "Server Health Check",
+               "request": {
+                  "method": "GET",
+                  "header": [],
+                  "url": {
+                     "raw": "{{baseUrl}}/route",
+                     "host": ["{{baseUrl}}"],
+                     "path": ["route"]
+                  },
+                  "description": "Check if server is running"
+               },
+               "response": []
+            }
+         ]
+      }
+   ],
+   "event": [
+      {
+         "listen": "prerequest",
+         "script": {
+            "type": "text/javascript",
+            "exec": [""]
+         }
+      },
+      {
+         "listen": "test",
+         "script": {
+            "type": "text/javascript",
+            "exec": [""]
+         }
+      }
+   ],
+   "variable": [
+      {
+         "key": "baseUrl",
+         "value": "http://localhost:3000/api/v1",
+         "type": "string"
+      },
+      {
+         "key": "accessToken",
+         "value": "",
+         "type": "string"
+      },
+      {
+         "key": "refreshToken",
+         "value": "",
+         "type": "string"
+      }
+   ]
+}
